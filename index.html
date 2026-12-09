@@ -30,7 +30,7 @@
 * { box-sizing: border-box; }
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 92px;
+  scroll-padding-top: 0px;
 }
 body {
   margin: 0;
@@ -357,15 +357,13 @@ body {
   .timeline-wrapper::before { left: 16px; }
 }
 
-/* Reveal animation */
+/* Reveal animation (opacity-only so section bounding boxes never shift during anchor scrolling) */
 .reveal {
   opacity: 0;
-  transform: translateY(12px);
-  transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1), transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .reveal.is-visible {
   opacity: 1;
-  transform: translateY(0);
 }
 @media (prefers-reduced-motion: reduce) {
   .reveal { opacity: 1; transform: none; transition: none; }
@@ -550,7 +548,7 @@ body {
   </section>
 
   <!-- 01 ABOUT ME -->
-  <section id="about" class="py-20 lg:py-28 reveal">
+  <section id="about" class="pt-24 pb-14 lg:pt-24 lg:pb-16 reveal">
     <div class="max-w-[1140px] mx-auto px-5 sm:px-8">
       <div class="mb-10">
         <div class="flex items-center gap-3 font-mono-label text-[11px] mb-3">
@@ -608,7 +606,7 @@ body {
   </section>
 
   <!-- 02 SKILLS & TECH STACK -->
-  <section id="skills" class="py-20 lg:py-28 reveal">
+  <section id="skills" class="pt-24 pb-14 lg:pt-24 lg:pb-16 reveal">
     <div class="max-w-[1140px] mx-auto px-5 sm:px-8">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
         <div>
@@ -641,7 +639,7 @@ body {
   </section>
 
   <!-- 03 SELECTED WORK (3D CAROUSEL) -->
-  <section id="projects" class="py-20 lg:py-28 reveal overflow-hidden">
+  <section id="projects" class="pt-24 pb-14 lg:pt-24 lg:pb-16 reveal overflow-hidden">
     <div class="max-w-[1140px] mx-auto px-5 sm:px-8">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10 pb-8 border-b border-black/10">
         <div>
@@ -677,7 +675,7 @@ body {
   </section>
 
   <!-- 04 EXPERIENCE & EDUCATION TIMELINE -->
-  <section id="experience" class="py-20 lg:py-28 reveal">
+  <section id="experience" class="pt-24 pb-14 lg:pt-24 lg:pb-16 reveal">
     <div class="max-w-[1140px] mx-auto px-5 sm:px-8">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
         <div>
@@ -784,7 +782,7 @@ body {
   </section>
 
   <!-- 05 LEARNING & CREDENTIALS -->
-  <section id="credentials" class="py-20 lg:py-28 reveal">
+  <section id="credentials" class="pt-24 pb-14 lg:pt-24 lg:pb-16 reveal">
     <div class="max-w-[1140px] mx-auto px-5 sm:px-8">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
         <div>
@@ -856,7 +854,7 @@ body {
   </section>
 
   <!-- 06 SERVICES & SPECIALIZATION -->
-  <section id="services" class="py-20 lg:py-28 reveal">
+  <section id="services" class="pt-24 pb-14 lg:pt-24 lg:pb-16 reveal">
     <div class="max-w-[1140px] mx-auto px-5 sm:px-8">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
         <div>
@@ -942,7 +940,7 @@ body {
   </section>
 
   <!-- 07 LANGUAGES -->
-  <section id="languages" class="py-20 lg:py-24 reveal">
+  <section id="languages" class="pt-24 pb-14 lg:pt-24 lg:pb-16 reveal">
     <div class="max-w-[1140px] mx-auto px-5 sm:px-8">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
         <div>
@@ -1007,7 +1005,7 @@ body {
   </section>
 
   <!-- CONTACT SECTION -->
-  <section id="contact" class="py-16 lg:py-24 reveal">
+  <section id="contact" class="pt-24 pb-14 lg:pt-24 lg:pb-16 reveal">
     <div class="max-w-[1040px] mx-auto px-5 sm:px-8">
       <div class="luxury-card p-8 sm:p-12 lg:p-14 flex flex-col gap-8">
         <div>
@@ -1523,10 +1521,21 @@ var sectionObs = new IntersectionObserver(function(entries) {
       });
     }
   });
-}, { rootMargin: "-35% 0px -55% 0px" });
+}, { rootMargin: "-20% 0px -65% 0px" });
 navLinks.forEach(function(l) {
   var sec = $(l.dataset.section);
   if (sec) sectionObs.observe(sec);
+});
+
+/* Immediately reveal target section on anchor click */
+document.querySelectorAll('a[href^="#"]').forEach(function(a) {
+  a.addEventListener("click", function() {
+    var targetId = a.getAttribute("href").slice(1);
+    var targetEl = targetId ? $(targetId) : null;
+    if (targetEl && targetEl.classList.contains("reveal")) {
+      targetEl.classList.add("is-visible");
+    }
+  });
 });
 
 /* 8. Section Reveal on Scroll (immediate trigger on load, scroll & anchor jump) */
